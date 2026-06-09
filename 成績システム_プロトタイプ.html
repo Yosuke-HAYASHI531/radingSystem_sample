@@ -1,0 +1,1207 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>○○高等学校 成績システム (プロトタイプ)</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --bg: #f7f6f1;
+  --surface: #ffffff;
+  --surface-2: #f1efe8;
+  --border: #e5e2d8;
+  --border-strong: #c9c5b6;
+  --text: #2c2a26;
+  --text-2: #6b6864;
+  --text-3: #9a968e;
+  --accent: #5b4636;
+  --accent-soft: #efe9d8;
+  --info: #1d4ed8;
+  --info-bg: #e6effa;
+  --success: #047857;
+  --success-bg: #e3f1ea;
+  --warning: #b45309;
+  --warning-bg: #fbeed5;
+  --danger: #b91c1c;
+  --danger-bg: #fbe5e5;
+  --radius: 8px;
+  --radius-lg: 12px;
+}
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Hiragino Sans', 'Yu Gothic', 'Meiryo', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  font-size: 14px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* === デモ表示バナー === */
+.demo-banner {
+  background: #faecd3;
+  color: #6b4400;
+  text-align: center;
+  font-size: 11px;
+  padding: 4px 8px;
+  border-bottom: 0.5px solid #d4b878;
+}
+
+/* === 全体ヘッダ === */
+.app-header {
+  background: var(--surface);
+  border-bottom: 0.5px solid var(--border);
+  padding: 12px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.app-title {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  cursor: pointer;
+}
+.app-title-mark {
+  width: 28px;
+  height: 28px;
+  background: var(--accent);
+  color: var(--surface);
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 500;
+  font-size: 13px;
+}
+.app-title-text {
+  font-size: 14px;
+  font-weight: 500;
+}
+.app-title-sub {
+  font-size: 11px;
+  color: var(--text-3);
+}
+.user-info {
+  text-align: right;
+  font-size: 12px;
+}
+.user-info .name {
+  font-weight: 500;
+}
+.user-info .role {
+  color: var(--text-2);
+  font-size: 11px;
+}
+
+/* === メインコンテナ === */
+.container {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 20px 24px 60px;
+}
+
+/* === 画面切替 === */
+.screen { display: none; }
+.screen.active { display: block; }
+
+/* === パンくず・戻る === */
+.breadcrumb {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--text-2);
+  margin-bottom: 14px;
+}
+.breadcrumb a {
+  color: var(--info);
+  text-decoration: none;
+  cursor: pointer;
+}
+.breadcrumb a:hover { text-decoration: underline; }
+.breadcrumb .sep { color: var(--text-3); }
+
+/* === ページタイトル === */
+.page-title {
+  font-size: 20px;
+  font-weight: 500;
+  margin-bottom: 4px;
+}
+.page-subtitle {
+  font-size: 13px;
+  color: var(--text-2);
+  margin-bottom: 20px;
+}
+
+/* === メニュー === */
+.menu-welcome {
+  background: var(--surface);
+  border: 0.5px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 20px 24px;
+  margin-bottom: 24px;
+}
+.menu-welcome-title {
+  font-size: 16px;
+  font-weight: 500;
+  margin-bottom: 4px;
+}
+.menu-welcome-sub {
+  font-size: 12px;
+  color: var(--text-2);
+}
+.menu-section-title {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-2);
+  margin: 20px 0 10px;
+  letter-spacing: 0.5px;
+}
+.menu-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 12px;
+}
+.menu-card {
+  background: var(--surface);
+  border: 0.5px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 18px;
+  cursor: pointer;
+  transition: all 0.15s;
+  text-align: left;
+  font-family: inherit;
+  color: inherit;
+}
+.menu-card:hover {
+  background: var(--surface-2);
+  border-color: var(--border-strong);
+}
+.menu-card.disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.menu-card-icon {
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--accent);
+  margin-bottom: 10px;
+}
+.menu-card-icon svg {
+  width: 22px;
+  height: 22px;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.menu-card-title {
+  font-size: 14px;
+  font-weight: 500;
+  margin-bottom: 4px;
+}
+.menu-card-desc {
+  font-size: 11px;
+  color: var(--text-2);
+  line-height: 1.5;
+}
+.menu-card-tag {
+  display: inline-block;
+  background: var(--surface-2);
+  color: var(--text-2);
+  padding: 1px 6px;
+  border-radius: 3px;
+  font-size: 10px;
+  margin-top: 6px;
+}
+
+/* === 戻るボタン === */
+.btn-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: transparent;
+  border: 0.5px solid var(--border-strong);
+  border-radius: var(--radius);
+  padding: 6px 12px;
+  font-size: 12px;
+  cursor: pointer;
+  margin-bottom: 14px;
+  font-family: inherit;
+  color: var(--text);
+}
+.btn-back:hover {
+  background: var(--surface);
+}
+
+/* === ボタン === */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 14px;
+  font-size: 13px;
+  border-radius: var(--radius);
+  cursor: pointer;
+  font-family: inherit;
+  border: 0.5px solid var(--border-strong);
+  background: var(--surface);
+  color: var(--text);
+  font-weight: 400;
+}
+.btn:hover {
+  background: var(--surface-2);
+}
+.btn-primary {
+  background: var(--accent);
+  color: white;
+  border-color: var(--accent);
+  font-weight: 500;
+}
+.btn-primary:hover {
+  filter: brightness(1.1);
+  background: var(--accent);
+}
+.btn-danger {
+  color: var(--danger);
+  border-color: var(--danger);
+}
+.btn-danger:hover { background: var(--danger-bg); }
+.btn svg {
+  width: 14px;
+  height: 14px;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* === ツールバー === */
+.toolbar {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  margin-bottom: 14px;
+  flex-wrap: wrap;
+}
+.toolbar select,
+.toolbar input[type="search"],
+.toolbar input[type="text"] {
+  padding: 6px 10px;
+  font-size: 13px;
+  border: 0.5px solid var(--border-strong);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--text);
+  font-family: inherit;
+}
+.toolbar select:focus,
+.toolbar input:focus {
+  outline: 2px solid var(--info);
+  outline-offset: -1px;
+}
+.toolbar input[type="search"] { min-width: 200px; }
+.toolbar .spacer { flex: 1; }
+
+/* === コンテキストバー === */
+.context-bar {
+  background: var(--surface);
+  padding: 12px 16px;
+  border-radius: var(--radius-lg);
+  border: 0.5px solid var(--border);
+  margin-bottom: 10px;
+  display: flex;
+  gap: 18px;
+  flex-wrap: wrap;
+  align-items: center;
+  font-size: 12px;
+}
+.context-bar .label { color: var(--text-2); }
+.context-bar b { font-weight: 500; }
+.context-bar select {
+  padding: 4px 8px;
+  font-size: 12px;
+  border: 0.5px solid var(--border-strong);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--text);
+  font-family: inherit;
+}
+
+/* === ステータスバー (保存状態) === */
+.status-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  font-size: 11px;
+  color: var(--text-2);
+  background: var(--surface-2);
+  border-radius: var(--radius);
+  margin-bottom: 12px;
+}
+.status-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--success);
+  display: inline-block;
+}
+
+/* === ヒントバー === */
+.hint-bar {
+  display: flex;
+  gap: 14px;
+  flex-wrap: wrap;
+  padding: 10px 14px;
+  background: var(--info-bg);
+  color: var(--info);
+  border-radius: var(--radius);
+  font-size: 12px;
+  margin-bottom: 14px;
+  align-items: center;
+}
+.hint-bar kbd {
+  display: inline-block;
+  padding: 2px 7px;
+  font-size: 11px;
+  font-family: inherit;
+  background: var(--surface);
+  border: 0.5px solid var(--info);
+  border-radius: 4px;
+  color: var(--info);
+  font-weight: 500;
+}
+.hint-bar span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+/* === テーブル === */
+table.grid {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+  background: var(--surface);
+  border: 0.5px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+table.grid th,
+table.grid td {
+  border-bottom: 0.5px solid var(--border);
+  padding: 7px 10px;
+  text-align: left;
+}
+table.grid th {
+  background: var(--surface-2);
+  font-weight: 500;
+  color: var(--text-2);
+  font-size: 11px;
+}
+table.grid tr:last-child td {
+  border-bottom: none;
+}
+table.grid tr.clickable { cursor: pointer; }
+table.grid tr.clickable:hover td {
+  background: var(--surface-2);
+}
+
+/* === セル入力 === */
+.cell-input {
+  width: 70px;
+  padding: 5px 8px;
+  font-size: 13px;
+  border: 0.5px solid var(--border-strong);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--text);
+  text-align: center;
+  font-family: inherit;
+}
+.cell-input:focus {
+  outline: 2px solid var(--info);
+  outline-offset: -1px;
+}
+.cell-input.err {
+  background: var(--danger-bg);
+  border-color: var(--danger);
+  color: var(--danger);
+  font-weight: 500;
+}
+.cell-input.warn {
+  background: var(--warning-bg);
+  border-color: var(--warning);
+  color: var(--warning);
+  font-weight: 500;
+}
+.err-msg {
+  display: block;
+  font-size: 10px;
+  color: var(--danger);
+  margin-top: 2px;
+  line-height: 1.3;
+}
+
+/* === メトリックカード === */
+.metric-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+  gap: 10px;
+  margin-bottom: 16px;
+}
+.metric {
+  background: var(--surface-2);
+  padding: 12px 14px;
+  border-radius: var(--radius);
+}
+.metric-label {
+  font-size: 11px;
+  color: var(--text-2);
+  margin-bottom: 4px;
+}
+.metric-value {
+  font-size: 22px;
+  font-weight: 500;
+  line-height: 1.2;
+}
+
+/* === セクション === */
+.section {
+  background: var(--surface);
+  border: 0.5px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 18px 20px;
+  margin-bottom: 16px;
+}
+.section-title {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-2);
+  margin-bottom: 12px;
+}
+
+/* === バッジ === */
+.badge {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: var(--radius);
+  font-size: 11px;
+  font-weight: 500;
+}
+.badge-info {
+  background: var(--info-bg);
+  color: var(--info);
+}
+.badge-warning {
+  background: var(--warning-bg);
+  color: var(--warning);
+}
+.badge-danger {
+  background: var(--danger-bg);
+  color: var(--danger);
+}
+.badge-success {
+  background: var(--success-bg);
+  color: var(--success);
+}
+
+/* === フォーム === */
+.form-card {
+  background: var(--surface);
+  border: 0.5px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 20px 24px;
+}
+.form-row {
+  display: grid;
+  grid-template-columns: 140px 1fr;
+  gap: 12px;
+  align-items: center;
+  margin-bottom: 12px;
+  font-size: 13px;
+}
+.form-row label {
+  color: var(--text-2);
+  font-size: 12px;
+}
+.form-row input[type="text"],
+.form-row input[type="date"],
+.form-row input[type="email"],
+.form-row select {
+  padding: 6px 10px;
+  font-size: 13px;
+  border: 0.5px solid var(--border-strong);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--text);
+  font-family: inherit;
+  max-width: 320px;
+}
+.form-row input.wide {
+  max-width: none;
+  width: 100%;
+}
+.form-row input:focus,
+.form-row select:focus {
+  outline: 2px solid var(--info);
+  outline-offset: -1px;
+}
+.form-actions {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 18px;
+  padding-top: 14px;
+  border-top: 0.5px solid var(--border);
+}
+
+/* === フッターサマリ === */
+.footer-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 16px;
+  padding: 12px 16px;
+  background: var(--surface-2);
+  border-radius: var(--radius-lg);
+  gap: 14px;
+  flex-wrap: wrap;
+}
+.summary {
+  display: flex;
+  gap: 16px;
+  font-size: 12px;
+  color: var(--text-2);
+  flex-wrap: wrap;
+}
+.summary b {
+  color: var(--text);
+  font-weight: 500;
+}
+
+/* === レジェンド === */
+.legend {
+  margin-top: 10px;
+  font-size: 11px;
+  color: var(--text-3);
+  display: flex;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+.legend-mark {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+  margin-right: 4px;
+  vertical-align: middle;
+}
+
+/* === レスポンシブ === */
+@media (max-width: 720px) {
+  .container { padding: 16px 14px 40px; }
+  .menu-grid { grid-template-columns: 1fr 1fr; }
+  .form-row { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+
+<div class="demo-banner">
+  これはプロトタイプ画面です。データは全てサンプルです。
+</div>
+
+<header class="app-header">
+  <div class="app-title" onclick="nav('menu')">
+    <div class="app-title-mark">成</div>
+    <div>
+      <div class="app-title-text">○○高等学校 成績システム</div>
+      <div class="app-title-sub">教務部 内製運用</div>
+    </div>
+  </div>
+  <div class="user-info">
+    <div class="name">林 一郎 先生</div>
+    <div class="role">1年1組担任 / 情報科 / 教務</div>
+  </div>
+</header>
+
+<div class="container">
+
+<!-- ===================== メニュー画面 ===================== -->
+<div id="screen-menu" class="screen active">
+  <div class="menu-welcome">
+    <div class="menu-welcome-title">ようこそ、林 一郎 先生</div>
+    <div class="menu-welcome-sub">2026年度 ・ 担当業務に応じてメニューが表示されています</div>
+  </div>
+
+  <div class="menu-section-title">担任業務</div>
+  <div class="menu-grid">
+    <button class="menu-card" onclick="nav('studentList')">
+      <div class="menu-card-icon">
+        <svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+      </div>
+      <div class="menu-card-title">生徒情報一覧</div>
+      <div class="menu-card-desc">担当クラスの生徒情報を確認</div>
+    </button>
+    <button class="menu-card" onclick="nav('hrAttendance')">
+      <div class="menu-card-icon">
+        <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/><path d="M9 16l2 2 4-4"/></svg>
+      </div>
+      <div class="menu-card-title">HR 出欠入力</div>
+      <div class="menu-card-desc">学期ごとの出席・欠席・遅刻・早退</div>
+    </button>
+    <button class="menu-card" onclick="nav('studentDetail')">
+      <div class="menu-card-icon">
+        <svg viewBox="0 0 24 24"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+      </div>
+      <div class="menu-card-title">個人成績表</div>
+      <div class="menu-card-desc">面談用に印刷</div>
+    </button>
+    <button class="menu-card" onclick="nav('studentRegister')">
+      <div class="menu-card-icon">
+        <svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/></svg>
+      </div>
+      <div class="menu-card-title">生徒情報登録</div>
+      <div class="menu-card-desc">新入生・転編入の登録</div>
+    </button>
+  </div>
+
+  <div class="menu-section-title">教科担当業務</div>
+  <div class="menu-grid">
+    <button class="menu-card" onclick="nav('gradeInput')">
+      <div class="menu-card-icon">
+        <svg viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+      </div>
+      <div class="menu-card-title">成績・欠課入力</div>
+      <div class="menu-card-desc">定期試験と欠席時数</div>
+    </button>
+  </div>
+
+  <div class="menu-section-title">教務業務</div>
+  <div class="menu-grid">
+    <button class="menu-card" onclick="nav('alerts')">
+      <div class="menu-card-icon">
+        <svg viewBox="0 0 24 24"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+      </div>
+      <div class="menu-card-title">警告対象者</div>
+      <div class="menu-card-desc">赤点・未履修危険</div>
+    </button>
+    <button class="menu-card" onclick="nav('courseAssign')">
+      <div class="menu-card-icon">
+        <svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      </div>
+      <div class="menu-card-title">講座担当登録</div>
+      <div class="menu-card-desc">年度ごとに更新</div>
+    </button>
+    <button class="menu-card disabled" onclick="event.stopPropagation()">
+      <div class="menu-card-icon">
+        <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+      </div>
+      <div class="menu-card-title">指導要録</div>
+      <div class="menu-card-desc">入力・印刷</div>
+      <span class="menu-card-tag">Phase 4 で実装予定</span>
+    </button>
+    <button class="menu-card disabled" onclick="event.stopPropagation()">
+      <div class="menu-card-icon">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="7"/><polyline points="8.21 13.89 7 23 12 20 17 23 15.79 13.88"/></svg>
+      </div>
+      <div class="menu-card-title">調査書</div>
+      <div class="menu-card-desc">大学提出用</div>
+      <span class="menu-card-tag">Phase 4 で実装予定</span>
+    </button>
+  </div>
+</div>
+
+<!-- ===================== 成績入力画面 ===================== -->
+<div id="screen-gradeInput" class="screen">
+  <div class="breadcrumb"><a onclick="nav('menu')">メニュー</a><span class="sep">/</span><span>成績・欠課入力</span></div>
+  <h1 class="page-title">成績・欠課入力</h1>
+  <p class="page-subtitle">担当している科目・クラス・学期を選択して入力。担当外の組み合わせは選択できません。</p>
+
+  <div class="context-bar">
+    <span><span class="label">科目:</span> <select><option>情報I (必修)</option><option>情報II</option></select></span>
+    <span><span class="label">クラス:</span> <select><option>1年1組</option><option>1年2組</option><option>1年3組</option></select></span>
+    <span><span class="label">学期:</span> <select><option>1学期中間</option><option>1学期期末</option><option>2学期中間</option><option>2学期期末</option><option>3学期</option></select></span>
+  </div>
+
+  <div class="status-bar">
+    <span class="status-dot"></span><span><b>自動保存済</b> ・ 最終 14:32:18 ・ 38 / 40 件入力済</span>
+  </div>
+
+  <div class="hint-bar">
+    <span><kbd>Tab</kbd> 右へ</span>
+    <span><kbd>Shift</kbd>+<kbd>Tab</kbd> 左へ</span>
+    <span><kbd>Enter</kbd> 下の生徒へ</span>
+    <span><kbd>Shift</kbd>+<kbd>Enter</kbd> 上の生徒へ</span>
+    <span><kbd>↑</kbd> <kbd>↓</kbd> 上下に移動</span>
+  </div>
+
+  <table class="grid">
+    <thead>
+      <tr>
+        <th style="width:50px">出席</th>
+        <th>氏名</th>
+        <th style="text-align:center;width:90px">点数<br><span style="font-weight:400;color:var(--text-3)">(0-100)</span></th>
+        <th style="text-align:center;width:90px">欠課時数</th>
+        <th style="text-align:center;width:80px">遅刻</th>
+        <th style="text-align:center;width:80px">早退</th>
+      </tr>
+    </thead>
+    <tbody id="gradeInputBody"></tbody>
+  </table>
+
+  <div class="legend">
+    <span><span class="legend-mark" style="background:var(--danger)"></span>入力エラー (範囲外)</span>
+    <span><span class="legend-mark" style="background:var(--warning)"></span>要確認 (赤点・未履修危険)</span>
+    <span><span class="legend-mark" style="background:var(--success)"></span>保存済</span>
+  </div>
+
+  <div class="footer-bar">
+    <div class="summary">
+      <span><b>40</b>名中 <b id="savedCount">35</b>件保存済</span>
+      <span>未入力 <b>1</b>件</span>
+      <span style="color:var(--danger)">エラー <b>1</b>件</span>
+      <span style="color:var(--warning)">要確認 <b>2</b>件</span>
+    </div>
+    <button class="btn btn-primary">
+      <svg viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+      確定して締切
+    </button>
+  </div>
+</div>
+
+<!-- ===================== HR出欠入力画面 ===================== -->
+<div id="screen-hrAttendance" class="screen">
+  <div class="breadcrumb"><a onclick="nav('menu')">メニュー</a><span class="sep">/</span><span>HR 出欠入力</span></div>
+  <h1 class="page-title">HR 出欠入力</h1>
+  <p class="page-subtitle">担任クラスのみ編集可能。学期ごとの累計を入力します。</p>
+
+  <div class="context-bar">
+    <span><span class="label">年度:</span> <select><option>2026年度</option></select></span>
+    <span><span class="label">クラス:</span> <select disabled><option>1年1組 (担任)</option></select></span>
+    <span><span class="label">学期:</span> <select><option>1学期</option><option>2学期</option><option>3学期</option></select></span>
+  </div>
+
+  <div class="status-bar">
+    <span class="status-dot"></span><span><b>自動保存済</b> ・ 最終 11:08:42</span>
+  </div>
+
+  <table class="grid">
+    <thead>
+      <tr>
+        <th style="width:50px">出席</th>
+        <th>氏名</th>
+        <th style="text-align:center;width:80px">授業日数</th>
+        <th style="text-align:center;width:70px">出席</th>
+        <th style="text-align:center;width:70px">欠席</th>
+        <th style="text-align:center;width:70px">遅刻</th>
+        <th style="text-align:center;width:70px">早退</th>
+        <th style="text-align:center;width:80px">出席停止</th>
+      </tr>
+    </thead>
+    <tbody id="hrInputBody"></tbody>
+  </table>
+
+  <div class="footer-bar">
+    <div class="summary">
+      <span><b>40</b>名 / 1学期授業日数 <b>68</b>日</span>
+    </div>
+    <button class="btn btn-primary">
+      <svg viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+      保存
+    </button>
+  </div>
+</div>
+
+<!-- ===================== 生徒一覧画面 ===================== -->
+<div id="screen-studentList" class="screen">
+  <div class="breadcrumb"><a onclick="nav('menu')">メニュー</a><span class="sep">/</span><span>生徒情報一覧</span></div>
+  <h1 class="page-title">生徒情報一覧</h1>
+  <p class="page-subtitle">クラス・出席番号・氏名で検索できます。行をクリックすると詳細を表示。</p>
+
+  <div class="toolbar">
+    <select><option>2026年度</option><option>2025年度</option></select>
+    <select><option>1年</option><option>2年</option><option>3年</option></select>
+    <select><option>1組</option><option>2組</option><option>3組</option><option>4組</option><option>5組</option><option>6組</option></select>
+    <input type="search" placeholder="氏名 / 生徒コード">
+    <div class="spacer"></div>
+    <button class="btn">
+      <svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+      CSV 出力
+    </button>
+  </div>
+
+  <table class="grid">
+    <thead>
+      <tr>
+        <th style="width:60px">出席</th>
+        <th style="width:110px">生徒コード</th>
+        <th>氏名</th>
+        <th>フリガナ</th>
+        <th style="width:30px"></th>
+      </tr>
+    </thead>
+    <tbody id="studentListBody"></tbody>
+  </table>
+</div>
+
+<!-- ===================== 個人成績表画面 ===================== -->
+<div id="screen-studentDetail" class="screen">
+  <div class="breadcrumb"><a onclick="nav('menu')">メニュー</a><span class="sep">/</span><a onclick="nav('studentList')">生徒情報一覧</a><span class="sep">/</span><span>個人成績表</span></div>
+
+  <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:18px;gap:14px;flex-wrap:wrap">
+    <div>
+      <div style="font-size:11px;color:var(--text-3);margin-bottom:3px">個人成績表 (面談用)</div>
+      <h1 style="font-size:22px;font-weight:500">青木 太郎</h1>
+      <div style="font-size:12px;color:var(--text-2);margin-top:4px">1年1組 出席番号1 / 生徒コード 26010101 / 担任: 林 一郎</div>
+    </div>
+    <div style="display:flex;gap:8px">
+      <button class="btn">PDF プレビュー</button>
+      <button class="btn btn-primary">
+        <svg viewBox="0 0 24 24"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+        印刷
+      </button>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">基本情報</div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;font-size:13px">
+      <div><span style="color:var(--text-2)">生年月日:</span> 2010年4月15日</div>
+      <div><span style="color:var(--text-2)">性別:</span> 男</div>
+      <div><span style="color:var(--text-2)">入学年度:</span> 2026年度</div>
+      <div><span style="color:var(--text-2)">出身中学校:</span> 町田市立緑が丘中学校</div>
+      <div><span style="color:var(--text-2)">保護者:</span> 青木 一郎</div>
+      <div><span style="color:var(--text-2)">緊急連絡先:</span> 090-XXXX-XXXX</div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">HR 出欠 (年間累計)</div>
+    <div class="metric-grid">
+      <div class="metric"><div class="metric-label">授業日数</div><div class="metric-value">200</div></div>
+      <div class="metric"><div class="metric-label">出席</div><div class="metric-value">196</div></div>
+      <div class="metric"><div class="metric-label">欠席</div><div class="metric-value">2</div></div>
+      <div class="metric"><div class="metric-label">遅刻</div><div class="metric-value">1</div></div>
+      <div class="metric"><div class="metric-label">早退</div><div class="metric-value">0</div></div>
+      <div class="metric"><div class="metric-label">出席停止</div><div class="metric-value">0</div></div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">科目別成績</div>
+    <table class="grid" style="border:none">
+      <thead>
+        <tr>
+          <th style="width:120px">科目</th>
+          <th style="text-align:center">1学期<br>中間</th>
+          <th style="text-align:center">1学期<br>期末</th>
+          <th style="text-align:center">2学期<br>中間</th>
+          <th style="text-align:center">2学期<br>期末</th>
+          <th style="text-align:center">3学期</th>
+          <th style="text-align:center;width:60px">評定</th>
+          <th style="text-align:center;width:60px">欠課<br>累計</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>国語</td><td style="text-align:center">72</td><td style="text-align:center">78</td><td style="text-align:center">75</td><td style="text-align:center">80</td><td style="text-align:center">77</td><td style="text-align:center">7</td><td style="text-align:center">3</td></tr>
+        <tr><td>数学I</td><td style="text-align:center">68</td><td style="text-align:center">65</td><td style="text-align:center">70</td><td style="text-align:center">72</td><td style="text-align:center">71</td><td style="text-align:center">6</td><td style="text-align:center">2</td></tr>
+        <tr><td>英語コミュ I</td><td style="text-align:center">85</td><td style="text-align:center">88</td><td style="text-align:center">82</td><td style="text-align:center">86</td><td style="text-align:center">84</td><td style="text-align:center">8</td><td style="text-align:center">1</td></tr>
+        <tr><td>歴史総合</td><td style="text-align:center">75</td><td style="text-align:center">73</td><td style="text-align:center">77</td><td style="text-align:center">75</td><td style="text-align:center">74</td><td style="text-align:center">7</td><td style="text-align:center">4</td></tr>
+        <tr><td>生物基礎</td><td style="text-align:center"><span class="badge badge-danger">22</span></td><td style="text-align:center">45</td><td style="text-align:center">52</td><td style="text-align:center">60</td><td style="text-align:center">58</td><td style="text-align:center"><span class="badge badge-warning">4</span></td><td style="text-align:center">5</td></tr>
+        <tr><td>情報I</td><td style="text-align:center">92</td><td style="text-align:center">95</td><td style="text-align:center">88</td><td style="text-align:center">90</td><td style="text-align:center">93</td><td style="text-align:center">9</td><td style="text-align:center">0</td></tr>
+        <tr><td>体育</td><td style="text-align:center" colspan="5">実技評価のみ</td><td style="text-align:center">8</td><td style="text-align:center">2</td></tr>
+        <tr><td>美術I</td><td style="text-align:center" colspan="5">実技評価のみ</td><td style="text-align:center">7</td><td style="text-align:center">0</td></tr>
+      </tbody>
+    </table>
+    <div class="legend">
+      <span><span class="badge badge-danger">赤</span> 試験 25 点以下</span>
+      <span><span class="badge badge-warning">注</span> 評定 2 以下</span>
+      <span>欠課累計=年間の累計欠席時数</span>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== 警告対象者画面 ===================== -->
+<div id="screen-alerts" class="screen">
+  <div class="breadcrumb"><a onclick="nav('menu')">メニュー</a><span class="sep">/</span><span>警告対象者</span></div>
+  <h1 class="page-title">警告対象者一覧</h1>
+  <p class="page-subtitle">赤点 (試験 25 点以下 / 評定 2 以下) と未履修危険者 (残り 6 時間以下) をクラス・出席番号順に表示します。</p>
+
+  <div class="toolbar">
+    <select><option>2026年度</option></select>
+    <select><option>1年</option><option>2年</option><option>3年</option></select>
+    <select><option>1学期中間 時点</option><option>1学期期末 時点</option><option>2学期中間 時点</option><option>2学期期末 時点</option><option>3学期 時点</option></select>
+    <div class="spacer"></div>
+    <button class="btn">
+      <svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+      CSV 出力
+    </button>
+  </div>
+
+  <div class="section">
+    <div class="section-title" style="display:flex;align-items:center;gap:6px">
+      <svg style="width:14px;height:14px;stroke:var(--danger);stroke-width:1.8;fill:none" viewBox="0 0 24 24"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+      赤点該当者 (5 名)
+    </div>
+    <table class="grid">
+      <thead><tr><th style="width:60px">クラス</th><th style="width:60px">出席</th><th>氏名</th><th>科目</th><th style="text-align:center;width:80px">点数</th><th>担当</th></tr></thead>
+      <tbody>
+        <tr><td>1-1</td><td>5</td><td>大野 翔太</td><td>情報I</td><td style="text-align:center"><span class="badge badge-danger">18</span></td><td>林 一郎</td></tr>
+        <tr><td>1-1</td><td>5</td><td>大野 翔太</td><td>数学I</td><td style="text-align:center"><span class="badge badge-danger">22</span></td><td>相川 真</td></tr>
+        <tr><td>1-2</td><td>3</td><td>佐藤 大樹</td><td>英語コミュ I</td><td style="text-align:center"><span class="badge badge-danger">24</span></td><td>佐藤 美咲</td></tr>
+        <tr><td>1-3</td><td>11</td><td>田中 葵</td><td>生物基礎</td><td style="text-align:center"><span class="badge badge-danger">19</span></td><td>天野 健</td></tr>
+        <tr><td>1-5</td><td>22</td><td>松本 蓮</td><td>歴史総合</td><td style="text-align:center"><span class="badge badge-danger">23</span></td><td>塩原 修</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="section">
+    <div class="section-title" style="display:flex;align-items:center;gap:6px">
+      <svg style="width:14px;height:14px;stroke:var(--warning);stroke-width:1.8;fill:none" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+      未履修危険者 (3 名)
+    </div>
+    <table class="grid">
+      <thead><tr><th style="width:60px">クラス</th><th style="width:60px">出席</th><th>氏名</th><th>科目 (年間時数)</th><th style="text-align:center;width:80px">欠課</th><th style="text-align:center;width:60px">残り</th></tr></thead>
+      <tbody>
+        <tr><td>1-1</td><td>8</td><td>小池 萌</td><td>情報I (70)</td><td style="text-align:center"><span class="badge badge-warning">19</span></td><td style="text-align:center">4</td></tr>
+        <tr><td>1-4</td><td>15</td><td>渡辺 涼</td><td>体育 (105)</td><td style="text-align:center"><span class="badge badge-warning">30</span></td><td style="text-align:center">5</td></tr>
+        <tr><td>1-6</td><td>2</td><td>森田 玲</td><td>芸術 (70)</td><td style="text-align:center"><span class="badge badge-warning">17</span></td><td style="text-align:center">6</td></tr>
+      </tbody>
+    </table>
+    <div class="legend">
+      <span>未履修=年間時数の 1/3 超で発生。「残り」が 6 時間以下になった時点で警告対象。</span>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== 生徒情報登録画面 ===================== -->
+<div id="screen-studentRegister" class="screen">
+  <div class="breadcrumb"><a onclick="nav('menu')">メニュー</a><span class="sep">/</span><span>生徒情報登録</span></div>
+  <h1 class="page-title">生徒情報登録 / 編集</h1>
+  <p class="page-subtitle">新入生は CSV 一括取込も可能。転編入は個別登録。</p>
+
+  <div class="toolbar">
+    <select><option>新規入学</option><option>転入 (他校から本校へ)</option><option>編入 (前籍校で休学等)</option><option>既存生徒の編集</option></select>
+  </div>
+
+  <div class="form-card">
+    <div class="form-row"><label>生徒コード</label><input type="text" value="26010101"></div>
+    <div class="form-row"><label>氏名</label><input type="text" value="青木 太郎"></div>
+    <div class="form-row"><label>フリガナ</label><input type="text" value="アオキ タロウ"></div>
+    <div class="form-row"><label>生年月日</label><input type="date" value="2010-04-15"></div>
+    <div class="form-row"><label>性別</label><select style="max-width:120px"><option>男</option><option>女</option><option>その他</option></select></div>
+    <div class="form-row"><label>入学年度</label><select style="max-width:120px"><option>2026</option><option>2025</option></select></div>
+    <div class="form-row"><label>学年・クラス</label>
+      <span style="font-size:13px">
+        <select style="max-width:80px"><option>1年</option><option>2年</option><option>3年</option></select>
+        <select style="max-width:80px"><option>1組</option><option>2組</option><option>3組</option></select>
+        出席番号 <input type="text" value="1" style="max-width:60px">
+      </span>
+    </div>
+    <div class="form-row"><label>住所</label><input type="text" class="wide" value="東京都町田市○○町 1-2-3"></div>
+    <div class="form-row"><label>保護者氏名</label><input type="text" value="青木 一郎"></div>
+    <div class="form-row"><label>緊急連絡先</label><input type="text" value="090-XXXX-XXXX"></div>
+    <div class="form-row"><label>出身中学校</label><input type="text" class="wide" value="町田市立緑が丘中学校"></div>
+    <div class="form-row"><label>前籍中学校</label><input type="text" class="wide" placeholder="転編入の場合のみ入力"></div>
+
+    <div class="form-actions">
+      <button class="btn btn-danger">
+        <svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+        削除
+      </button>
+      <button class="btn btn-primary">
+        <svg viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+        保存
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== 講座担当登録画面 ===================== -->
+<div id="screen-courseAssign" class="screen">
+  <div class="breadcrumb"><a onclick="nav('menu')">メニュー</a><span class="sep">/</span><span>講座担当登録</span></div>
+  <h1 class="page-title">講座担当登録</h1>
+  <p class="page-subtitle">年度ごとに講座と担当教員を紐付け。時間割確定後に一括反映します。</p>
+
+  <div class="toolbar">
+    <select><option>2026年度</option><option>2025年度</option></select>
+    <select><option>2年 必修選択 A</option><option>2年 自由選択 B1</option><option>2年 自由選択 B2</option><option>3年 自由選択 C1-9</option></select>
+    <div class="spacer"></div>
+    <button class="btn btn-primary">
+      <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      講座追加
+    </button>
+  </div>
+
+  <div class="section">
+    <div class="section-title">2年 必修選択 A (火曜 5-6 限 / 年間 70 時間)</div>
+    <table class="grid">
+      <thead><tr><th>講座名</th><th>担当教員</th><th style="text-align:center;width:80px">登録人数</th><th style="width:60px"></th></tr></thead>
+      <tbody>
+        <tr><td>A 戦争と史跡</td><td>橋本 純</td><td style="text-align:center">28</td><td><button class="btn" style="padding:3px 8px;font-size:11px">編集</button></td></tr>
+        <tr><td>A 日本古代史研究</td><td>塩原 修</td><td style="text-align:center">22</td><td><button class="btn" style="padding:3px 8px;font-size:11px">編集</button></td></tr>
+        <tr><td>A ひととことば</td><td>関根 良子</td><td style="text-align:center">18</td><td><button class="btn" style="padding:3px 8px;font-size:11px">編集</button></td></tr>
+        <tr><td>A 動物と人間社会</td><td>手島 翔</td><td style="text-align:center">25</td><td><button class="btn" style="padding:3px 8px;font-size:11px">編集</button></td></tr>
+        <tr><td>A 科学技術と生活</td><td>氷見 健太</td><td style="text-align:center">31</td><td><button class="btn" style="padding:3px 8px;font-size:11px">編集</button></td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+</div>
+
+<script>
+// ===================== サンプルデータ =====================
+const students = [
+  { no: 1, code: '26010101', name: '青木 太郎', kana: 'アオキ タロウ' },
+  { no: 2, code: '26010102', name: '飯田 真琴', kana: 'イイダ マコト' },
+  { no: 3, code: '26010103', name: '上田 健介', kana: 'ウエダ ケンスケ' },
+  { no: 4, code: '26010104', name: '江藤 美咲', kana: 'エトウ ミサキ' },
+  { no: 5, code: '26010105', name: '大野 翔太', kana: 'オオノ ショウタ' },
+  { no: 6, code: '26010106', name: '加藤 さくら', kana: 'カトウ サクラ' },
+  { no: 7, code: '26010107', name: '木村 大輝', kana: 'キムラ ダイキ' },
+  { no: 8, code: '26010108', name: '小池 萌', kana: 'コイケ モエ' },
+  { no: 9, code: '26010109', name: '佐々木 蓮', kana: 'ササキ レン' },
+  { no: 10, code: '26010110', name: '鈴木 千夏', kana: 'スズキ チナツ' },
+  { no: 11, code: '26010111', name: '田中 葵', kana: 'タナカ アオイ' },
+  { no: 12, code: '26010112', name: '中村 龍', kana: 'ナカムラ リュウ' },
+];
+
+// 成績入力のダミーデータ (8名)
+const gradeData = [
+  { score: 92, absence: 0, late: 0, early: 0 },
+  { score: 78, absence: 1, late: 0, early: 0 },
+  { score: 85, absence: 2, late: 1, early: 0 },
+  { score: 105, absence: 0, late: 0, early: 0, error: 'score' },
+  { score: 18, absence: 3, late: 0, early: 0, warn: 'score' },
+  { score: '', absence: 0, late: 0, early: 0 },
+  { score: 76, absence: 1, late: 0, early: 0 },
+  { score: 73, absence: 19, late: 2, early: 1, warn: 'absence' },
+];
+
+// HR出欠ダミーデータ
+const hrData = [
+  { days: 68, present: 68, absent: 0, late: 0, early: 0, susp: 0 },
+  { days: 68, present: 67, absent: 1, late: 0, early: 0, susp: 0 },
+  { days: 68, present: 65, absent: 2, late: 1, early: 0, susp: 0 },
+  { days: 68, present: 68, absent: 0, late: 0, early: 0, susp: 0 },
+  { days: 68, present: 60, absent: 5, late: 2, early: 1, susp: 0 },
+  { days: 68, present: 68, absent: 0, late: 0, early: 0, susp: 0 },
+  { days: 68, present: 67, absent: 0, late: 1, early: 0, susp: 0 },
+  { days: 68, present: 55, absent: 8, late: 3, early: 2, susp: 0 },
+];
+
+// ===================== 画面切替 =====================
+function nav(name) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  const target = document.getElementById('screen-' + name);
+  if (target) target.classList.add('active');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+// ===================== 成績入力テーブル生成 =====================
+function renderGradeInput() {
+  const tbody = document.getElementById('gradeInputBody');
+  const rows = students.slice(0, 8).map((s, i) => {
+    const d = gradeData[i];
+    const errCls = d.error === 'score' ? 'err' : '';
+    const warnCls = d.warn === 'score' ? 'warn' : '';
+    const absWarn = d.warn === 'absence' ? 'warn' : '';
+    return `<tr>
+      <td>${s.no}</td>
+      <td>${s.name}</td>
+      <td style="text-align:center">
+        <input class="cell-input ${errCls} ${warnCls}" data-row="${i}" data-col="0" value="${d.score}" ${d.score === '' ? 'placeholder="未入力"' : ''}>
+        ${d.error === 'score' ? '<span class="err-msg">100以下で入力</span>' : ''}
+      </td>
+      <td style="text-align:center"><input class="cell-input ${absWarn}" data-row="${i}" data-col="1" value="${d.absence}"></td>
+      <td style="text-align:center"><input class="cell-input" data-row="${i}" data-col="2" value="${d.late}"></td>
+      <td style="text-align:center"><input class="cell-input" data-row="${i}" data-col="3" value="${d.early}"></td>
+    </tr>`;
+  }).join('');
+  tbody.innerHTML = rows;
+  setupKeyboardNav('#gradeInputBody', 8, 4);
+}
+
+// ===================== HR出欠テーブル生成 =====================
+function renderHrInput() {
+  const tbody = document.getElementById('hrInputBody');
+  const rows = students.slice(0, 8).map((s, i) => {
+    const d = hrData[i];
+    return `<tr>
+      <td>${s.no}</td>
+      <td>${s.name}</td>
+      <td style="text-align:center;color:var(--text-3)">${d.days}</td>
+      <td style="text-align:center"><input class="cell-input" data-row="${i}" data-col="0" value="${d.present}"></td>
+      <td style="text-align:center"><input class="cell-input" data-row="${i}" data-col="1" value="${d.absent}"></td>
+      <td style="text-align:center"><input class="cell-input" data-row="${i}" data-col="2" value="${d.late}"></td>
+      <td style="text-align:center"><input class="cell-input" data-row="${i}" data-col="3" value="${d.early}"></td>
+      <td style="text-align:center"><input class="cell-input" data-row="${i}" data-col="4" value="${d.susp}"></td>
+    </tr>`;
+  }).join('');
+  tbody.innerHTML = rows;
+  setupKeyboardNav('#hrInputBody', 8, 5);
+}
+
+// ===================== 生徒一覧テーブル生成 =====================
+function renderStudentList() {
+  const tbody = document.getElementById('studentListBody');
+  const rows = students.map(s => `
+    <tr class="clickable" onclick="nav('studentDetail')">
+      <td>${s.no}</td>
+      <td>${s.code}</td>
+      <td>${s.name}</td>
+      <td>${s.kana}</td>
+      <td style="color:var(--text-3)"><svg style="width:14px;height:14px;stroke:currentColor;stroke-width:1.8;fill:none" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg></td>
+    </tr>
+  `).join('');
+  tbody.innerHTML = rows;
+}
+
+// ===================== キーボードナビゲーション =====================
+function setupKeyboardNav(selector, maxRow, maxCol) {
+  const inputs = document.querySelectorAll(selector + ' .cell-input');
+  inputs.forEach(input => {
+    input.addEventListener('keydown', (e) => {
+      const row = parseInt(input.dataset.row);
+      const col = parseInt(input.dataset.col);
+      let targetRow = row, targetCol = col;
+      if (e.key === 'Enter' || e.key === 'ArrowDown') {
+        e.preventDefault();
+        if (e.shiftKey || e.key === 'ArrowUp') {
+          targetRow = Math.max(0, row - 1);
+        } else {
+          targetRow = Math.min(maxRow - 1, row + 1);
+        }
+      } else if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        targetRow = Math.max(0, row - 1);
+      } else {
+        return;
+      }
+      const target = document.querySelector(`${selector} [data-row="${targetRow}"][data-col="${targetCol}"]`);
+      if (target) {
+        target.focus();
+        target.select();
+      }
+    });
+    input.addEventListener('focus', () => input.select());
+  });
+}
+
+// ===================== 初期化 =====================
+renderGradeInput();
+renderHrInput();
+renderStudentList();
+</script>
+</body>
+</html>
